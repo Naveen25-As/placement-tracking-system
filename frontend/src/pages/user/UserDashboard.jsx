@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Layout from '../../components/Layout';
 import api from '../../api/axios';
-import { formatDate, getErrorMessage } from '../../utils/helpers';
+import { formatDate, getErrorMessage, statusBadgeClass, statusLabel } from '../../utils/helpers';
 
 export default function UserDashboard() {
   const [stats, setStats] = useState(null);
@@ -59,6 +59,10 @@ export default function UserDashboard() {
             <span className="stat-value">{stats.shortlisted}</span>
             <span className="stat-label">Shortlisted</span>
           </div>
+          <div className="stat-card stat-info">
+            <span className="stat-value">{stats.onlineAssessment}</span>
+            <span className="stat-label">Online Assessment</span>
+          </div>
           <div className="stat-card stat-primary">
             <span className="stat-value">{stats.interviews}</span>
             <span className="stat-label">Interviews</span>
@@ -97,7 +101,7 @@ export default function UserDashboard() {
                   <tr key={app.id}>
                     <td>{app.companyName}</td>
                     <td>{app.jobRole}</td>
-                    <td><span className={`badge ${app.status === 'OFFERED' ? 'badge-success' : 'badge-info'}`}>{app.status.replace(/_/g, ' ')}</span></td>
+                    <td><span className={`badge ${statusBadgeClass(app.status)}`}>{statusLabel(app.status)}</span></td>
                     <td>{formatDate(app.applicationDate)}</td>
                   </tr>
                 ))}

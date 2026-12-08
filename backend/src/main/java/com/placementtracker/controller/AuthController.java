@@ -2,6 +2,7 @@ package com.placementtracker.controller;
 
 import com.placementtracker.dto.*;
 import com.placementtracker.security.JwtUtil;
+import com.placementtracker.security.TokenBlacklistService;
 import com.placementtracker.service.AuthService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
@@ -19,6 +20,7 @@ public class AuthController {
 
     private final AuthService authService;
     private final JwtUtil jwtUtil;
+    private final TokenBlacklistService tokenBlacklistService;
 
     @PostMapping("/register")
     public ResponseEntity<ApiResponse<AuthResponse>> register(@Valid @RequestBody RegisterRequest request) {
@@ -38,7 +40,14 @@ public class AuthController {
             return ResponseEntity.ok(ApiResponse.success("Logout successful", null));
         }
         String token = extractToken(request);
-        Long loginActivityId = token != null ? jwtUtil.extractLoginActivityId(token) : null;
+        Long loginActivityId = null;
+        if (token != null) {
+            loginActivityId = jwtUtil.extractLoginActivityId(token);
+            tokenBlacklistService.revoke(
+                    jwtUtil.extractJti(token),
+                    jwtUtil.extractExpiration(token).toInstant()
+            );
+        }
         authService.logout(authentication.getName(), loginActivityId);
         return ResponseEntity.ok(ApiResponse.success("Logout successful", null));
     }

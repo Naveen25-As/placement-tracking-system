@@ -32,7 +32,7 @@ export default function ApplicationForm({ editId = null, initialData = null }) {
 
     const payload = {
       ...form,
-      packageAmount: form.packageAmount ? parseFloat(form.packageAmount) : null,
+      packageAmount: form.packageAmount !== '' && form.packageAmount !== null ? parseFloat(form.packageAmount) : null,
       interviewDate: form.interviewDate || null,
     };
 

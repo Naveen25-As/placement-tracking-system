@@ -12,6 +12,7 @@ export default function ApplicationsList() {
   const [totalPages, setTotalPages] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [confirmDeleteId, setConfirmDeleteId] = useState(null);
 
   const fetchApps = async () => {
     setLoading(true);
@@ -41,12 +42,12 @@ export default function ApplicationsList() {
   };
 
   const handleDelete = async (id) => {
-    if (!window.confirm('Delete this application?')) return;
     try {
       await api.delete(`/placements/${id}`);
+      setConfirmDeleteId(null);
       fetchApps();
     } catch (err) {
-      alert(getErrorMessage(err));
+      setError(getErrorMessage(err));
     }
   };
 
@@ -107,7 +108,14 @@ export default function ApplicationsList() {
                     <td>{formatDate(app.applicationDate)}</td>
                     <td className="actions-cell">
                       <Link to={`/placements/${app.id}/edit`} className="btn btn-outline btn-sm">Edit</Link>
-                      <button onClick={() => handleDelete(app.id)} className="btn btn-danger btn-sm">Delete</button>
+                      {confirmDeleteId === app.id ? (
+                        <>
+                          <button onClick={() => handleDelete(app.id)} className="btn btn-danger btn-sm">Confirm</button>
+                          <button onClick={() => setConfirmDeleteId(null)} className="btn btn-outline btn-sm">Cancel</button>
+                        </>
+                      ) : (
+                        <button onClick={() => setConfirmDeleteId(app.id)} className="btn btn-danger btn-sm">Delete</button>
+                      )}
                     </td>
                   </tr>
                 ))}

@@ -11,6 +11,7 @@ export default function UserManagement() {
   const [selectedUser, setSelectedUser] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [confirmDeleteId, setConfirmDeleteId] = useState(null);
 
   const fetchUsers = async () => {
     setLoading(true);
@@ -43,18 +44,18 @@ export default function UserManagement() {
       const { data } = await api.get(`/admin/users/${id}`);
       setSelectedUser(data.data);
     } catch (err) {
-      alert(getErrorMessage(err));
+      setError(getErrorMessage(err));
     }
   };
 
   const deleteUser = async (id) => {
-    if (!window.confirm('Delete this user and all their data?')) return;
     try {
       await api.delete(`/admin/users/${id}`);
+      setConfirmDeleteId(null);
       setSelectedUser(null);
       fetchUsers();
     } catch (err) {
-      alert(getErrorMessage(err));
+      setError(getErrorMessage(err));
     }
   };
 
@@ -106,7 +107,14 @@ export default function UserManagement() {
                       <td className="actions-cell">
                         <button onClick={() => viewUser(user.id)} className="btn btn-outline btn-sm">View</button>
                         {user.role !== 'ADMIN' && (
-                          <button onClick={() => deleteUser(user.id)} className="btn btn-danger btn-sm">Delete</button>
+                          confirmDeleteId === user.id ? (
+                            <>
+                              <button onClick={() => deleteUser(user.id)} className="btn btn-danger btn-sm">Confirm</button>
+                              <button onClick={() => setConfirmDeleteId(null)} className="btn btn-outline btn-sm">Cancel</button>
+                            </>
+                          ) : (
+                            <button onClick={() => setConfirmDeleteId(user.id)} className="btn btn-danger btn-sm">Delete</button>
+                          )
                         )}
                       </td>
                     </tr>

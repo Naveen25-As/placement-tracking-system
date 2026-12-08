@@ -55,7 +55,9 @@ public class AdminService {
     }
 
     public PageResponse<UserResponse> getAllUsers(String search, int page, int size) {
-        Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createdAt"));
+        int safePage = Math.max(0, page);
+        int safeSize = Math.min(100, Math.max(1, size));
+        Pageable pageable = PageRequest.of(safePage, safeSize, Sort.by(Sort.Direction.DESC, "createdAt"));
         Page<User> users = userRepository.searchUsers(search, pageable);
         return PageUtils.toPageResponse(users, u -> userService.toUserResponse(u, true));
     }
@@ -90,7 +92,9 @@ public class AdminService {
         LocalDateTime from = fromDate != null ? fromDate.atStartOfDay() : null;
         LocalDateTime to = toDate != null ? toDate.atTime(LocalTime.MAX) : null;
 
-        Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "loginTime"));
+        int safePage = Math.max(0, page);
+        int safeSize = Math.min(100, Math.max(1, size));
+        Pageable pageable = PageRequest.of(safePage, safeSize, Sort.by(Sort.Direction.DESC, "loginTime"));
         Page<LoginActivity> activities = loginActivityRepository.searchActivities(
                 search, status, from, to, pageable);
         return PageUtils.toPageResponse(activities, this::toLoginActivityResponse);

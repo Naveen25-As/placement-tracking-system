@@ -27,7 +27,9 @@ public class PlacementService {
 
     public PageResponse<PlacementResponse> getUserPlacements(User user, String search,
                                                              ApplicationStatus status, int page, int size) {
-        Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "applicationDate"));
+        int safePage = Math.max(0, page);
+        int safeSize = Math.min(100, Math.max(1, size));
+        Pageable pageable = PageRequest.of(safePage, safeSize, Sort.by(Sort.Direction.DESC, "applicationDate"));
         Page<PlacementApplication> result = placementRepository.searchByUser(user, search, status, pageable);
         return PageUtils.toPageResponse(result, p -> toResponse(p, false));
     }
@@ -89,7 +91,9 @@ public class PlacementService {
 
     public PageResponse<PlacementResponse> getAllPlacements(String search, ApplicationStatus status,
                                                             String company, int page, int size) {
-        Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createdAt"));
+        int safePage = Math.max(0, page);
+        int safeSize = Math.min(100, Math.max(1, size));
+        Pageable pageable = PageRequest.of(safePage, safeSize, Sort.by(Sort.Direction.DESC, "createdAt"));
         Page<PlacementApplication> result = placementRepository.searchAll(search, status, company, pageable);
         return PageUtils.toPageResponse(result, p -> toResponse(p, true));
     }

@@ -1,0 +1,5 @@
+{
+  "name": "Placement Tracking System",
+  "description": "Full-stack placement tracking application for students and administrators with JWT authentication, placement application management, and login activity monitoring.",
+  "requestFramePermissions": []
+}
